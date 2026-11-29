@@ -292,3 +292,25 @@ html[data-theme="light"] .mv::backdrop { background: rgba(255, 255, 255, 0.97); 
 /* artwork on transparent: no panel behind it (Spotify stickers) */
 .cs-media.is-clear { background: none; border-radius: 0; }
 @media (prefers-reduced-motion: reduce) { html.cs-reveal .cs-media { opacity: 1; transform: none; transition: none; } }
+
+/* Next project card (js/next-card.js), phones only: the next project's object turning slowly at the end
+   of the case study, its name and pills under it. The whole card is the link. */
+.cs-next { display: none; }
+@media (max-width: 820px) {
+  .cs-next { display: block; width: var(--col); margin: 72px auto 0; padding-top: 28px; border-top: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+  .cs-next-link { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .cs-next-label { align-self: flex-start; font-weight: 300; font-size: 14px; letter-spacing: -0.03em; color: var(--accent); }
+  .cs-next-obj { position: relative; width: min(78vw, 340px); aspect-ratio: 1; }
+  .cs-next-obj img, .cs-next-obj canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .cs-next-obj canvas { opacity: 0; transition: opacity 0.3s; }
+  .cs-next-obj.is-turning canvas { opacity: 1; }
+  .cs-next-obj.is-turning img { opacity: 0; transition: opacity 0.3s; }
+  .cs-next-name { font-weight: 500; font-size: 44px; letter-spacing: -0.05em; line-height: 1.05; text-align: center; }
+  .cs-next-tags { display: flex; gap: 8px; }
+  .cs-next-tags span {
+    display: flex; align-items: center; height: 32px; padding: 0 16px calc(2 * var(--pill-lift)); border-radius: 16px;
+    background: var(--accent); color: var(--on-accent); border: 1px solid var(--pill-rim);
+    font-weight: 300; font-size: 14px; letter-spacing: -0.03em;
+  }
+  .cs-next-link:active .cs-next-obj { scale: 0.97; transition: scale 0.15s; }
+}

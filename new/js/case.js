@@ -26,7 +26,12 @@
     const srcFor = (v) => small ? v.dataset.src.replace(/\/([^/]+\.mp4)$/, '/mobile/$1') : v.dataset.src;
     const load = (v) => { if (!v.src) { v.src = srcFor(v); v.load(); } };
     if (still) { vids.forEach((v) => { v.controls = true; v.loop = false; }); }
-    if (!('IntersectionObserver' in window)) { vids.forEach((v) => { load(v); if (!still) v.play().catch(() => {}); }); return; }
+    if (!('IntersectionObserver' in window)) { vids.forEach((v) => { if (v.dataset.poster) v.poster = v.dataset.poster; load(v); if (!still) v.play().catch(() => {}); }); return; }
+    // Posters (Sam, Nov 29 speed pass): set about 1.5 screens before the video arrives, not all at once on load.
+    const posterIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting && e.target.dataset.poster) { e.target.poster = e.target.dataset.poster; posterIO.unobserve(e.target); }
+    }), { rootMargin: '1200px 0px' });
+    vids.forEach((v) => { if (v.dataset.poster) posterIO.observe(v); });
     // Start loading a little before the video reaches the screen.
     const loader = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { load(e.target); loader.unobserve(e.target); }

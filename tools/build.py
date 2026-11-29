@@ -17,10 +17,11 @@ def media(src, alt, w, h, cls=''):
 
 def video(name, folder, alt, w, h, hover=False, box=None):
     # Loads only when scrolled near (js/case.js). Phones get videos/<folder>/mobile/<name>.mp4.
+    # The poster waits too (data-poster, set ~1.5 screens ahead), so posters far down the page don't slow the first screen.
     # box=(w, h): show it in a frame of that shape, cropped to fill (Figma GA v2's 871x889 tiles).
     fig = f'<figure class="cs-media is-box" style="aspect-ratio:{box[0]}/{box[1]}">' if box else '<figure class="cs-media">'
     return (f'{fig}<video data-src="videos/{folder}/{name}.mp4" '
-            f'poster="img/cases/{folder}/{name}-poster.webp" width="{w}" height="{h}" style="aspect-ratio:{w}/{h}" '
+            f'data-poster="img/cases/{folder}/{name}-poster.webp" width="{w}" height="{h}" style="aspect-ratio:{w}/{h}" '
             f'muted loop playsinline preload="none"' + (' data-play="hover"' if hover else '') + f' aria-label="{alt}"></video></figure>')
 
 def page(pid, title, desc, body, main_class='cs', foot_label='More projects',
@@ -85,6 +86,7 @@ try{{if(sessionStorage.getItem("sm-tx")&&!matchMedia("(prefers-reduced-motion: r
 <script src="js/glass.js?v={V}"></script>
 <script src="js/header.js?v={V}"></script>
 <script src="js/case.js?v={V}"></script>
+<script src="js/next-card.js?v={V}"></script>
 <script src="js/media-viewer.js?v={V}"></script>
 <script src="js/transition.js?v={V}"></script>
 <script src="js/theme.js?v={V}"></script>
