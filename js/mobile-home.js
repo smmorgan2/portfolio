@@ -13,6 +13,19 @@
   if (!root || !window.PROJECTS) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const projects = window.PROJECTS.filter((p) => (p.live || p.home) && p.m);
+  // ?debug on the address shows a small status box (Reduce Motion, turntables loaded, errors), for checking phones
+  const DEBUG = /[?&]debug\b/.test(location.search);
+  let dbg = null; const errs = [];
+  if (DEBUG) {
+    addEventListener('error', (e) => { errs.push(String(e.message).slice(0, 80)); });
+    dbg = document.createElement('pre');
+    dbg.style.cssText = 'position:fixed;z-index:9999;left:8px;right:8px;top:8px;margin:0;padding:8px;font:11px/1.35 ui-monospace,monospace;background:rgba(0,0,0,.8);color:#EDFF21;border-radius:8px;pointer-events:none;white-space:pre-wrap';
+    document.body.appendChild(dbg);
+    setInterval(() => {
+      const ready = document.querySelectorAll('.m-spin.is-ready').length / 2;
+      dbg.textContent = `build 20261129a\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
+    }, 500);
+  }
   const mu = () => parseFloat(getComputedStyle(root).getPropertyValue('--mu')) || Math.min(innerWidth, 560) / 402;
   const SLIDES = projects.length + 2;      // greeting + projects + the closing slide (About / Contact)
   const LAST = SLIDES - 1;
@@ -62,11 +75,11 @@
      let go and it eases back to its pose. Until a turntable has loaded, the still shows instead.
      Frames load only for the project on screen and its neighbours. */
   const SPIN_PER_SLIDE = 15, SPIN_PX = 7;   // frames per slide (90 degrees); px of vertical drag per frame
-  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const DPR = Math.min(devicePixelRatio || 1, 1.5);   // frames are stored at 1.5x; more would only cost phone memory
   const spins = projects.map((p, i) => {
     const sp = p.m.spin;
-    if (!sp || reduced) return null;
-    const L = Math.max(sp.fw, sp.fh) * sp.s * 1.3;              // square canvas around the turn
+    if (!sp) return null;   // on even with Reduce Motion: it only turns when a finger moves it
+    const L = Math.max(sp.fw, sp.fh) * sp.s * 1.6;              // square canvas around the turn, room for the tallest angle
     const box = { x: sp.cx - L / 2, y: sp.cy - L / 2, w: L, h: L };
     const mk = (layer) => {
       const c = document.createElement('canvas');
@@ -268,8 +281,14 @@
   let sheetEl = null;
   function sheetTo(url, fromCard) {
     const go = () => { try { sessionStorage.setItem('sm-sheet', '1'); } catch (e) { /* storage blocked */ } location.href = url; };
-    if (reduced || !window.gsap) { location.href = url; return; }
+    if (!window.gsap) { location.href = url; return; }
     if (sheetEl) return;
+    if (reduced) {   // Reduce Motion: a quick fade to the page colour instead of the sheet rising
+      sheetEl = document.createElement('div'); sheetEl.className = 'm-sheet'; sheetEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(sheetEl);
+      gsap.fromTo(sheetEl, { top: 0, borderRadius: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, onComplete: () => { location.href = url; } });
+      return;
+    }
     sheetEl = document.createElement('div');
     sheetEl.className = 'm-sheet'; sheetEl.setAttribute('aria-hidden', 'true');
     document.body.appendChild(sheetEl);
