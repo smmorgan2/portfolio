@@ -23,7 +23,7 @@
     document.body.appendChild(dbg);
     setInterval(() => {
       const ready = document.querySelectorAll('.m-spin.is-ready').length / 2;
-      dbg.textContent = `build 20261129b\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
+      dbg.textContent = `build 20261129c\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
     }, 500);
   }
   const mu = () => parseFloat(getComputedStyle(root).getPropertyValue('--mu')) || Math.min(innerWidth, 560) / 402;
@@ -41,9 +41,9 @@
   trackEl.innerHTML = `
     <a class="m-card" id="mCard">
       <div class="m-objs" aria-hidden="true"><div class="m-objs-in">${projects.map((p) =>
-        `<img class="m-still" src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div>
+        `<img class="m-still" data-src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div>
       <div class="m-glass"><div class="m-glass-objs" aria-hidden="true">${projects.map((p) =>
-        `<img class="m-still" src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div>
+        `<img class="m-still" data-src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div>
       <div class="m-fade" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="m-cap" aria-hidden="true">
         <p class="m-name"></p>
@@ -114,6 +114,7 @@
         o.c.forEach((c) => c.classList.add('is-ready'));
         render();
         if (i === index - 1) gestureCheck();
+        if (o.onReady) { const f = o.onReady; o.onReady = null; f(); }
       };
       im.src = `${o.sp.path}/${String(j).padStart(2, '0')}.webp`;
       o.imgs.push(im);
@@ -167,7 +168,22 @@
   }
 
   // The project on screen and its neighbours (slide k shows project k - 1)
-  const loadAround = (slide) => [slide - 2, slide - 1, slide].forEach((i) => { if (i >= 0 && i < projects.length) loadSpin(i); });
+  // Speed pass (Sam, Nov 29): stills load only near their slide, and the turntable on screen loads
+  // before its neighbours. No turntables when the phone asks to save data.
+  const conn = navigator.connection || {};
+  const lite = !!conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
+  const loadStill = (i) => [stills[i], glassStills[i]].forEach((im) => { if (im && !im.src) im.src = im.dataset.src; });
+  const near = (slide) => [slide - 1, slide - 2, slide].filter((i) => i >= 0 && i < projects.length);
+  const loadStillsAround = (slide) => near(slide).forEach(loadStill);
+  const loadAround = (slide) => {
+    loadStillsAround(slide);
+    if (lite) return;
+    const [cur, ...rest] = near(slide);
+    loadSpin(cur);
+    const o = spins[cur];
+    const thenRest = () => rest.forEach(loadSpin);
+    if (!o || o.ready) thenRest(); else o.onReady = thenRest;
+  };
   if (window.Glass) Glass.surface(trackEl.querySelector('.m-glass'), { shine: false });
   const nameEl = trackEl.querySelector('.m-name');
   const tagEls = [...trackEl.querySelectorAll('.m-tags li')];
@@ -369,6 +385,7 @@
   if (location.hash === '#mProjects') index = back >= 0 ? back + 1 : 1;
   x = -index * S();
   fill(index);
+  loadStillsAround(Math.max(1, index));
   render();
   // The first turntables load once the page has settled
   const startLoads = () => setTimeout(() => { loadAround(Math.max(1, index)); prefetchCase(); }, 600);
