@@ -312,5 +312,19 @@ html[data-theme="light"] .mv::backdrop { background: rgba(255, 255, 255, 0.97); 
     background: var(--accent); color: var(--on-accent); border: 1px solid var(--pill-rim);
     font-weight: 300; font-size: 14px; letter-spacing: -0.03em;
   }
-  .cs-next-link:active .cs-next-obj { scale: 0.97; transition: scale 0.15s; }
+  .cs-next-obj { touch-action: pan-y; }   /* sideways = turn the object, up/down still scrolls the page */
+  /* "Drag to turn" over the object, the same glass pill as the home carousel */
+  .cs-next-hint {
+    position: absolute; z-index: 2; left: 50%; bottom: 6%; translate: -50% 8px;
+    display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 9px; border-radius: 16px; pointer-events: none;
+    background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--fg);
+    -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5);
+    font-weight: 300; font-size: 13px; letter-spacing: -0.03em; white-space: nowrap;
+    opacity: 0; transition: opacity 0.35s ease-out, translate 0.35s ease-out;
+  }
+  html[data-theme="light"] .cs-next-hint { background: rgba(255, 255, 255, 0.55); border-color: rgba(0, 0, 0, 0.14); }
+  .cs-next-hint.is-on { opacity: 1; translate: -50% 0; }
+  .cs-next-hint svg { width: 16px; height: 16px; flex: none; animation: cs-next-nudge 1.6s ease-in-out infinite; }
+  @keyframes cs-next-nudge { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-2px); } 60% { transform: translateX(2px); } }
+  @media (prefers-reduced-motion: reduce) { .cs-next-hint svg { animation: none; } }
 }
