@@ -76,7 +76,7 @@
   body[data-page="home"] { --mu: min(calc(min(100vw, 560px) / 402), calc(100svh / 821)); }
   html:has(body[data-page="home"]), body[data-page="home"] { overflow: hidden; height: 100%; overscroll-behavior: none; }
   .m-home { display: block; position: relative; width: 100%; height: 100svh; overflow: hidden; }
-  .m-ps { position: absolute; inset: 0; touch-action: pan-y; }
+  .m-ps { position: absolute; inset: 0; touch-action: none; }   /* sideways = slides, up/down = turn the object (js/mobile-home.js) */
   .m-intro { position: absolute; inset: 0; will-change: transform; }
   .m-greet {
     position: absolute; left: calc(50% + (47 - 201) * var(--mu)); top: calc(100svh + (207 - 821) * var(--mu)); width: calc(315 * var(--mu)); margin: 0;
@@ -205,6 +205,18 @@
   html[data-theme="light"] .m-logo { --hint-alt: #EDFF21; }   /* the other logo colour in light mode */
   @keyframes m-hint-bounce { 0%, 100% { scale: 1; } 20% { scale: 1.12; } 40% { scale: 0.96; } 60% { scale: 1.04; } }
 
+  /* Swipe-spin turntables (js/mobile-home.js): hidden until their frames have loaded, then they replace the stills */
+  .m-spin { position: absolute; display: block; visibility: hidden; opacity: 0; will-change: transform; pointer-events: none; }
+  .m-spin.is-ready { opacity: 1; }
+  .m-still { transition: opacity 0.2s; }
+
+  /* Overlap transition into a case study: the sheet that grows up over the screen */
+  .m-sheet {
+    position: fixed; z-index: 300; left: 0; right: 0; bottom: 0; pointer-events: none;
+    background: var(--bg); border-radius: calc(50 * var(--mu)) calc(50 * var(--mu)) 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 -20px 60px rgba(0, 0, 0, 0.35);
+  }
+
   /* Name and role: fixed along the bottom on every slide (x39 / x228, y764), over the glass */
   .m-who {
     position: absolute; z-index: 5; left: calc(50% + (39 - 201) * var(--mu)); width: calc(318 * var(--mu)); top: calc(100svh + (764 - 821) * var(--mu));
@@ -243,3 +255,11 @@
   /* Case studies: clear the logo instead of the desktop header */
   body[data-page="case"] .cs { padding-top: calc(160 * var(--mu)); }
 }
+
+/* Arriving on the sheet (any page opened from the phone carousel): the content rises into place.
+   html.sheet-in is set by the head script when sessionStorage has "sm-sheet". */
+@media (hover: none) {
+  html.sheet-in body > main { animation: m-sheet-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes m-sheet-in { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { html.sheet-in body > main { animation: none; } }
