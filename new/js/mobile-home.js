@@ -52,6 +52,72 @@
   const dots = [...trackEl.querySelectorAll('.m-dot')];
   const dotsEl = trackEl.querySelector('.m-dots');
   const glassObjs = trackEl.querySelector('.m-glass-objs');
+  const objsIn = trackEl.querySelector('.m-objs-in');
+
+  /* ---------- Swipe-spin (Sam, Nov 28): the objects are turntables on phones too ----------
+     Each project has a lighter 60-frame turntable (m.spin in projects.js, every 3rd desktop frame,
+     starting at its resting pose). While a slide moves, its object turns with it: SPIN_PER_SLIDE
+     frames (90 degrees) over one slide's travel, so a swipe spins the leaving object out and the
+     arriving one into its pose. Dragging up or down on the screen turns the current object freely;
+     let go and it eases back to its pose. Until a turntable has loaded, the still shows instead.
+     Frames load only for the project on screen and its neighbours. */
+  const SPIN_PER_SLIDE = 15, SPIN_PX = 7;   // frames per slide (90 degrees); px of vertical drag per frame
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const spins = projects.map((p, i) => {
+    const sp = p.m.spin;
+    if (!sp || reduced) return null;
+    const L = Math.max(sp.fw, sp.fh) * sp.s * 1.3;              // square canvas around the turn
+    const box = { x: sp.cx - L / 2, y: sp.cy - L / 2, w: L, h: L };
+    const mk = (layer) => {
+      const c = document.createElement('canvas');
+      c.className = 'm-spin'; c.setAttribute('aria-hidden', 'true'); c.setAttribute('style', place(box));
+      layer.appendChild(c); return c;
+    };
+    return { sp, L, c: [mk(objsIn), mk(glassObjs)], imgs: [], started: false, ready: false, user: 0, drawn: -1, i };
+  });
+  function sizeSpin(o) {
+    const px = Math.round(o.L * mu() * DPR);
+    o.c.forEach((c) => { c.width = px; c.height = px; });
+    o.drawn = -1;
+  }
+  function loadSpin(i) {
+    const o = spins[i];
+    if (!o || o.started) return;
+    o.started = true;
+    let n = 0;
+    for (let j = 0; j < 60; j++) {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = im.onerror = () => {
+        if (++n < 60) return;
+        o.ready = true; sizeSpin(o);
+        stills[i].style.opacity = '0'; glassStills[i].style.opacity = '0';
+        o.c.forEach((c) => c.classList.add('is-ready'));
+        render();
+      };
+      im.src = `${o.sp.path}/${String(j).padStart(2, '0')}.webp`;
+      o.imgs.push(im);
+    }
+  }
+  function drawSpin(o, f) {
+    const j = ((Math.round(f) % 60) + 60) % 60;
+    if (j === o.drawn) return;
+    const im = o.imgs[j];
+    if (!im || !im.complete || !im.naturalWidth) return;
+    o.drawn = j;
+    const sp = o.sp, scale = o.c[0].width / o.L;     // canvas px per Figma px
+    const w = sp.fw * sp.s * scale, h = sp.fh * sp.s * scale;
+    o.c.forEach((c) => {
+      const ctx = c.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(sp.rot * Math.PI / 180);
+      ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    });
+  }
+  // The project on screen and its neighbours (slide k shows project k - 1)
+  const loadAround = (slide) => [slide - 2, slide - 1, slide].forEach((i) => { if (i >= 0 && i < projects.length) loadSpin(i); });
   if (window.Glass) Glass.surface(trackEl.querySelector('.m-glass'), { shine: false });
   const nameEl = trackEl.querySelector('.m-name');
   const tagEls = [...trackEl.querySelectorAll('.m-tags li')];
@@ -112,6 +178,13 @@
       el.style.visibility = vis;
       const g = glassStills[i];   // the glass's copy, counter to the glass's own move so it stays lined up
       if (g) { g.style.transform = `translate3d(${off - gx}px,0,0)${rot}`; g.style.visibility = vis; }
+      const o = spins[i];
+      if (o) {
+        o.c[0].style.transform = `translate3d(${off}px,0,0)`;
+        o.c[1].style.transform = `translate3d(${off - gx}px,0,0)`;
+        o.c.forEach((c) => { c.style.visibility = vis; });
+        if (o.ready && vis === 'visible') drawSpin(o, -(off / sp) * SPIN_PER_SLIDE + o.user);
+      }
     });
   }
   function goTo(i, velocity = 0) {
@@ -119,7 +192,7 @@
     const changed = next !== index;
     index = next;
     const target = -index * S();
-    if (changed) { fill(index); if (index > 0 && index < LAST) popCaption(); }
+    if (changed) { fill(index); loadAround(index); prefetchCase(); if (index > 0 && index < LAST) popCaption(); }
     if (settle) settle.kill();
     if (reduced || !window.gsap) { x = target; render(); return; }
     // A faster swipe finishes faster: the slide leaves with the finger's speed.
@@ -137,9 +210,14 @@
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (drag.mode === 'pending') {
       if (Math.abs(dx) >= SWIPE_START && Math.abs(dx) > Math.abs(dy) * 1.2) { drag.mode = 'swipe'; if (settle) settle.kill(); }
-      else if (Math.abs(dy) >= SWIPE_START) { drag = null; return; }
+      else if (Math.abs(dy) >= SWIPE_START) {
+        const o = spins[index - 1];
+        if (!o || !o.ready || index === 0 || index === LAST) { drag = null; return; }
+        drag.mode = 'turn'; drag.o = o; drag.u0 = o.user; gsap.killTweensOf(o);
+      }
       else return;
     }
+    if (drag.mode === 'turn') { drag.o.user = drag.u0 - dy / SPIN_PX; swipedAt = performance.now(); render(); return; }
     let nx = drag.start + dx;
     const min = -(SLIDES - 1) * S();
     if (nx > 0) nx *= 0.35;                          // rubber band before the greeting...
@@ -152,6 +230,11 @@
   const end = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
+    if (d.mode === 'turn') {   // let go: ease back round to the resting pose, the short way
+      const o = d.o, back = Math.round(o.user / 60) * 60;
+      gsap.to(o, { user: back, duration: 0.9, ease: 'power3.out', onUpdate: render, onComplete: () => { o.user = 0; render(); } });
+      return;
+    }
     if (d.mode !== 'swipe') return;
     const [t0, x0] = d.samples[0], [t1, x1] = d.samples[d.samples.length - 1];
     const v = (x1 - x0) / Math.max(1, t1 - t0);     // px per ms, + = moving right
@@ -164,7 +247,47 @@
   section.addEventListener('pointerup', end);
   section.addEventListener('pointercancel', end);
   // The tap at the end of a swipe doesn't open the case study.
-  card.addEventListener('click', (e) => { if (performance.now() - swipedAt < 400 || !card.href) e.preventDefault(); }, true);
+  card.addEventListener('click', (e) => {
+    if (performance.now() - swipedAt < 400 || !card.href) { e.preventDefault(); return; }
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); sheetTo(card.href, true);
+  }, true);
+  endLinks.forEach((a) => a.addEventListener('click', (e) => { if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); sheetTo(a.href, false); } }, true));
+
+  /* ---------- Overlap transition (Sam, Nov 28; after Details.so "Overlap Page Transition") ----------
+     Opening a project: the glass card grows up over the screen like a sheet while the object lifts
+     away, then the case study arrives on that sheet, its content rising into place (css/mobile.css,
+     html.sheet-in, set by the case page's head script). From the closing slide the sheet comes up from
+     the bottom edge. Replaces the tile transition for these links on phones only. */
+  function prefetchCase() {
+    const p = projects[index - 1];
+    if (!p || !p.href || document.querySelector(`link[data-pf="${p.href}"]`)) return;
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = p.href; l.dataset.pf = p.href;
+    document.head.appendChild(l);
+  }
+  let sheetEl = null;
+  function sheetTo(url, fromCard) {
+    const go = () => { try { sessionStorage.setItem('sm-sheet', '1'); } catch (e) { /* storage blocked */ } location.href = url; };
+    if (reduced || !window.gsap) { location.href = url; return; }
+    if (sheetEl) return;
+    sheetEl = document.createElement('div');
+    sheetEl.className = 'm-sheet'; sheetEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(sheetEl);
+    const top = fromCard ? trackEl.querySelector('.m-glass').getBoundingClientRect().top : innerHeight;
+    gsap.set(sheetEl, { top });
+    const tl = gsap.timeline({ onComplete: go });
+    tl.to(sheetEl, { top: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0, duration: 0.6, ease: 'expo.inOut' }, 0);
+    if (fromCard) {
+      tl.to(trackEl.querySelector('.m-objs'), { y: -70 * mu(), autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0);
+      tl.to(trackEl.querySelector('.m-cap'), { autoAlpha: 0, duration: 0.25 }, 0);
+    }
+  }
+  // Back from the case study (page restored from memory): take the sheet away again
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || !sheetEl) return;
+    sheetEl.remove(); sheetEl = null;
+    gsap.set([trackEl.querySelector('.m-objs'), trackEl.querySelector('.m-cap')], { clearProps: 'all' });
+  });
   dots.forEach((d, k) => d.addEventListener('click', () => goTo(k + 1)));
   prevBtn.addEventListener('click', () => goTo(index - 1));
   nextBtn.addEventListener('click', () => goTo(index + 1));
@@ -174,7 +297,7 @@
     if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
   });
-  addEventListener('resize', () => { if (settle) settle.kill(); x = -index * S(); render(); });
+  addEventListener('resize', () => { if (settle) settle.kill(); spins.forEach((o) => { if (o && o.ready) sizeSpin(o); }); x = -index * S(); render(); });
   // The S-M menu's Home and Projects links: the greeting, and the first project
   const fromHash = () => {
     if (location.hash === '#mProjects') goTo(1);
@@ -190,6 +313,9 @@
   x = -index * S();
   fill(index);
   render();
+  // The first turntables load once the page has settled
+  const startLoads = () => setTimeout(() => { loadAround(Math.max(1, index)); prefetchCase(); }, 600);
+  if (document.readyState === 'complete') startLoads(); else addEventListener('load', startLoads, { once: true });
 
   /* ---------- Menu hint (Sam, Nov 19): the S-M logo is the menu button, which nobody guesses.
      On the first visit, once the greeting has played, the logo flickers between its two colours

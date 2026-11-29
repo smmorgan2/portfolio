@@ -36,6 +36,7 @@ def page(pid, title, desc, body, main_class='cs', foot_label='More projects',
 <script>/* Saved theme, applied before paint (js/theme.js). Dark unless the visitor chose light. */
 try{{if(localStorage.getItem("sm-theme")==="light"){{document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#FFFFFF";}}}}catch(e){{}}</script>
 <script>/* Arriving through the page transition: cover the page before it paints (js/transition.js) */
+try{{if(sessionStorage.getItem("sm-sheet")){{sessionStorage.removeItem("sm-sheet");document.documentElement.classList.add("sheet-in");}}}}catch(e){{}}
 try{{if(sessionStorage.getItem("sm-tx")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){{document.documentElement.classList.add("tx-in");window.txWait=new Promise(function(r){{window.__txDone=r;}});}}}}catch(e){{}}</script>
 <title>{title} | Sam Morgan</title>
 <meta name="description" content="{desc}">
