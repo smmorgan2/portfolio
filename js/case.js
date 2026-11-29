@@ -181,3 +181,18 @@
   addEventListener('resize', ask);
   update();
 })();
+
+/* Phones: case-study media eases in as it scrolls into view (Sam, Nov 29). css/case.css hides media only
+   once html.cs-reveal is set here, so nothing stays hidden if this doesn't run. Items in a sideways row
+   reveal as they're swiped in. */
+(() => {
+  if (!matchMedia('(max-width: 820px)').matches || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const media = [...document.querySelectorAll('main.cs .cs-media')];
+  if (!media.length) return;
+  document.documentElement.classList.add('cs-reveal');
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  media.forEach((m) => io.observe(m));
+})();

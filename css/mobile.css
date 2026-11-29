@@ -170,7 +170,7 @@
   .m-dots::after {
     content: ""; position: absolute; top: 50%; left: calc(var(--gap) / 2 + var(--i, 0) * var(--gap)); pointer-events: none;
     width: 16px; height: 6px; margin: -3px 0 0 -8px; border-radius: 3px; background: var(--accent);
-    transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: left 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);   /* springs past and settles */
   }
   @media (prefers-reduced-motion: reduce) { .m-dots::after { transition: none; } }
 
@@ -209,6 +209,23 @@
   .m-spin { position: absolute; display: block; visibility: hidden; opacity: 0; will-change: transform; pointer-events: none; }
   .m-spin.is-ready { opacity: 1; }
   .m-still { transition: opacity 0.2s; }
+
+  /* "Drag to turn" (js/mobile-home.js): a small glass pill just above the glass card, centred, shown on
+     project slides until the visitor has turned an object once */
+  .m-gesture {
+    position: absolute; z-index: 5; left: 50%; top: calc(100svh + (548 - 821) * var(--mu)); margin: 0; translate: -50% 8px;
+    display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 9px; border-radius: 16px; pointer-events: none;
+    background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--fg);
+    -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5);
+    font-weight: 300; font-size: 13px; letter-spacing: -0.03em; white-space: nowrap;
+    opacity: 0; transition: opacity 0.35s ease-out, translate 0.35s ease-out;
+  }
+  html[data-theme="light"] .m-gesture { background: rgba(255, 255, 255, 0.55); border-color: rgba(0, 0, 0, 0.14); }
+  .m-gesture.is-on { opacity: 1; translate: -50% 0; }
+  .m-gesture svg { width: 16px; height: 16px; flex: none; }
+  .m-gesture.is-on svg:first-child { animation: m-gesture-nudge 1.6s ease-in-out infinite; }
+  @keyframes m-gesture-nudge { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2px); } 60% { transform: translateY(2px); } }
+  @media (prefers-reduced-motion: reduce) { .m-gesture.is-on svg:first-child { animation: none; } }
 
   /* Overlap transition into a case study: the sheet that grows up over the screen */
   .m-sheet {

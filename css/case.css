@@ -187,6 +187,20 @@ body[data-page="case"] { --u: calc(min(100vw, 1920px) / 1920); }
   .cs-intro-copy { grid-column: 1 / -1; max-width: none; font-size: 18px; line-height: 1.4; }
   .cs-pair { grid-template-columns: 1fr; row-gap: 16px; }
   .cs-row { grid-template-columns: 1fr; row-gap: 16px; }
+  /* Swipeable rows (Sam, Nov 29: case studies for thumbs). Grids of 3 (and LISTEN's rows of 3) become
+     one sideways row that snaps item by item, edge to edge, with the next item peeking in so it reads
+     as swipeable. Twos stay side by side. */
+  .cs-grid3, .cs-row[style*="--n:3"] {
+    display: flex; gap: 10px; width: auto; margin-left: -16px; margin-right: -16px; padding: 0 16px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 16px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .cs-grid3::-webkit-scrollbar, .cs-row[style*="--n:3"]::-webkit-scrollbar { display: none; }
+  .cs-grid3 > .cs-media, .cs-row[style*="--n:3"] > .cs-media { flex: 0 0 78%; scroll-snap-align: start; }
+  .cs-row[style*="--n:3"] > .cs-media { flex-basis: 64%; }   /* tall posts and reels: narrower, so more peeks in */
+  /* Media eases in as it scrolls into view (js/case.js adds .is-in; only once the script runs) */
+  html.cs-reveal .cs-media { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  html.cs-reveal .cs-media.is-in { opacity: 1; transform: none; }
   .cs-beat, .cs-beat.is-right { grid-template-columns: 1fr; row-gap: 12px; }
   .cs-beat .cs-caption, .cs-beat.is-right .cs-caption { order: 0; margin-left: 0; max-width: none; }
   .cs-foot-space { height: calc(96px + env(safe-area-inset-bottom, 0px)); }
@@ -277,3 +291,4 @@ html[data-theme="light"] .mv::backdrop { background: rgba(255, 255, 255, 0.97); 
 }
 /* artwork on transparent: no panel behind it (Spotify stickers) */
 .cs-media.is-clear { background: none; border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { html.cs-reveal .cs-media { opacity: 1; transform: none; transition: none; } }
