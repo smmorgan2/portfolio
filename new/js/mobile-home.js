@@ -23,7 +23,7 @@
     document.body.appendChild(dbg);
     setInterval(() => {
       const ready = document.querySelectorAll('.m-spin.is-ready').length / 2;
-      dbg.textContent = `build 20261129a\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
+      dbg.textContent = `build 20261129b\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
     }, 500);
   }
   const mu = () => parseFloat(getComputedStyle(root).getPropertyValue('--mu')) || Math.min(innerWidth, 560) / 402;
@@ -54,6 +54,11 @@
       <p class="m-end-line">Let’s work together</p>
       <ul class="m-end-links"><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
     </div>
+    <p class="m-gesture" id="mGesture" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m9 8 3-3 3 3"/><path d="m9 16 3 3 3-3"/></svg>
+      <span>Drag to turn</span>
+      <svg class="m-gesture-orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12c0 2.5-3.8 4.5-8.5 4.5S3.5 14.5 3.5 12 7.3 7.5 12 7.5c2.2 0 4.2.4 5.7 1.2"/><path d="m16.2 6.4 1.6 2.3-2.6.9"/></svg>
+    </p>
     <div class="m-dots" role="group" aria-label="Projects">${projects.map((p, i) =>
       `<button type="button" class="m-dot" aria-label="${p.title}"></button>`).join('')}</div>`;
   const card = document.getElementById('mCard');
@@ -65,6 +70,7 @@
   const dots = [...trackEl.querySelectorAll('.m-dot')];
   const dotsEl = trackEl.querySelector('.m-dots');
   const glassObjs = trackEl.querySelector('.m-glass-objs');
+  const gestureEl = document.getElementById('mGesture');
   const objsIn = trackEl.querySelector('.m-objs-in');
 
   /* ---------- Swipe-spin (Sam, Nov 28): the objects are turntables on phones too ----------
@@ -107,6 +113,7 @@
         stills[i].style.opacity = '0'; glassStills[i].style.opacity = '0';
         o.c.forEach((c) => c.classList.add('is-ready'));
         render();
+        if (i === index - 1) gestureCheck();
       };
       im.src = `${o.sp.path}/${String(j).padStart(2, '0')}.webp`;
       o.imgs.push(im);
@@ -129,6 +136,36 @@
       ctx.drawImage(im, -w / 2, -h / 2, w, h);
     });
   }
+  /* Gesture hint (Sam, Nov 29): a small glass pill over the object, "Drag to turn", until the visitor
+     has turned an object once (remembered on the phone). The first time it shows, the object also
+     rocks a little on its own to show it can move. */
+  const TURN_KEY = 'sm-turned';
+  let turned = false;
+  try { turned = !!localStorage.getItem(TURN_KEY); } catch (e) { /* storage blocked */ }
+  let gestureT = null, demoed = false;
+  function gestureCheck() {
+    clearTimeout(gestureT);
+    gestureEl.classList.remove('is-on');
+    const o = spins[index - 1];
+    if (turned || index === 0 || index === LAST || !o) return;
+    gestureT = setTimeout(() => {
+      if (!o.ready || drag) return;
+      gestureEl.classList.add('is-on');
+      if (!demoed && !reduced && window.gsap) {   // a small rock left and right, once
+        demoed = true;
+        gsap.timeline({ onUpdate: render })
+          .to(o, { user: 4, duration: 0.5, ease: 'sine.inOut' })
+          .to(o, { user: -3, duration: 0.7, ease: 'sine.inOut' })
+          .to(o, { user: 0, duration: 0.5, ease: 'sine.inOut' });
+      }
+    }, 900);
+  }
+  function markTurned() {
+    if (turned) return;
+    turned = true; gestureEl.classList.remove('is-on');
+    try { localStorage.setItem(TURN_KEY, '1'); } catch (e) { /* fine */ }
+  }
+
   // The project on screen and its neighbours (slide k shows project k - 1)
   const loadAround = (slide) => [slide - 2, slide - 1, slide].forEach((i) => { if (i >= 0 && i < projects.length) loadSpin(i); });
   if (window.Glass) Glass.surface(trackEl.querySelector('.m-glass'), { shine: false });
@@ -205,13 +242,14 @@
     const changed = next !== index;
     index = next;
     const target = -index * S();
-    if (changed) { fill(index); loadAround(index); prefetchCase(); if (index > 0 && index < LAST) popCaption(); }
+    if (changed) { fill(index); loadAround(index); prefetchCase(); gestureCheck(); if (index > 0 && index < LAST) popCaption(); }
     if (settle) settle.kill();
     if (reduced || !window.gsap) { x = target; render(); return; }
     // A faster swipe finishes faster: the slide leaves with the finger's speed.
     const dist = Math.abs(target - x), speed = Math.max(Math.abs(velocity), 0.8);
     const duration = Math.max(0.35, Math.min(0.7, dist / speed / 1000 * 1.6));
-    settle = gsap.to({ v: x }, { v: target, duration, ease: 'power3.out', onUpdate() { x = this.targets()[0].v; render(); } });
+    // A little overshoot as it lands, like the S-M menu (Sam, Nov 29: springier controls)
+    settle = gsap.to({ v: x }, { v: target, duration: duration + 0.1, ease: changed ? 'back.out(1.1)' : 'power3.out', onUpdate() { x = this.targets()[0].v; render(); } });
   }
 
   section.addEventListener('pointerdown', (e) => {
@@ -222,11 +260,11 @@
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (drag.mode === 'pending') {
-      if (Math.abs(dx) >= SWIPE_START && Math.abs(dx) > Math.abs(dy) * 1.2) { drag.mode = 'swipe'; if (settle) settle.kill(); }
+      if (Math.abs(dx) >= SWIPE_START && Math.abs(dx) > Math.abs(dy) * 1.2) { drag.mode = 'swipe'; if (settle) settle.kill(); gestureEl.classList.remove('is-on'); }
       else if (Math.abs(dy) >= SWIPE_START) {
         const o = spins[index - 1];
         if (!o || !o.ready || index === 0 || index === LAST) { drag = null; return; }
-        drag.mode = 'turn'; drag.o = o; drag.u0 = o.user; gsap.killTweensOf(o);
+        drag.mode = 'turn'; drag.o = o; drag.u0 = o.user; gsap.killTweensOf(o); markTurned();
       }
       else return;
     }
