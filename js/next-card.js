@@ -4,7 +4,7 @@
    transition as the home carousel; css/mobile.css .m-sheet and html.sheet-in).
    The object starts as its phone still, then switches to the 60-frame turntable (m.spin in
    projects.js) once that has loaded, which only begins when the card comes near the screen.
-   It turns only while it's on screen. With Reduce Motion it stays still. */
+   It turns only while it's on screen. With Reduce Motion it still turns (Sam, Nov 29), just slower. */
 (() => {
   if (!matchMedia('(max-width: 820px)').matches) return;
   const main = document.querySelector('main.cs');
@@ -36,7 +36,7 @@
 
   /* ---------- Turntable ---------- */
   const sp = next.m.spin;
-  const FRAME_MS = 110;                  // 60 frames: one slow turn about every 6.6s
+  const FRAME_MS = reduced ? 180 : 110;   // 60 frames: one slow turn about every 6.6s (11s with Reduce Motion)
   const imgs = [];
   let ready = false, onScreen = false, j = 0, last = 0, raf = 0;
   function size() {
@@ -64,7 +64,7 @@
     raf = requestAnimationFrame(tick);
   }
   function load() {
-    if (!sp || reduced || imgs.length) return;
+    if (!sp || imgs.length) return;
     let n = 0;
     for (let k = 0; k < 60; k++) {
       const im = new Image();

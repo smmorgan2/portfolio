@@ -23,7 +23,7 @@
     document.body.appendChild(dbg);
     setInterval(() => {
       const ready = document.querySelectorAll('.m-spin.is-ready').length / 2;
-      dbg.textContent = `build 20261129c\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
+      dbg.textContent = `build 20261129d\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
     }, 500);
   }
   const mu = () => parseFloat(getComputedStyle(root).getPropertyValue('--mu')) || Math.min(innerWidth, 560) / 402;
