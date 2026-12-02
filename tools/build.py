@@ -91,6 +91,8 @@ try{{if(sessionStorage.getItem("sm-tx")&&!matchMedia("(prefers-reduced-motion: r
 <script src="js/transition.js?v={V}"></script>
 <script src="js/theme.js?v={V}"></script>
 <script src="js/favicon.js?v={V}"></script>
+<!-- Visit counts (Sam, Dec 1): GoatCounter, no cookies. Dashboard: https://GC_CODE.goatcounter.com -->
+<script data-goatcounter="https://GC_CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="js/mobile-menu.js?v={V}"></script>
 {extra_js}</body>
 </html>
