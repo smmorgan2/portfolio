@@ -32,7 +32,7 @@
             <ul>${projects.map((p) => `
               <li><a href="${p.href}"${cur(p.href)}>
                 <span class="snav-thumb"><img src="img/projects-index/${p.id}.webp" alt="" loading="lazy" decoding="async"></span>
-                <span class="snav-txt"><b>${p.title}</b><small>${[p.client, ...(p.tags || [])].join(' | ')}</small></span>
+                <span class="snav-txt"><b>${p.title}</b><small>${p.client} | ${(p.tags || []).join(', ')}</small></span>
               </a></li>`).join('')}
             </ul>
             <a class="snav-all" href="projects.html">See all projects</a>
