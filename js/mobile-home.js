@@ -23,7 +23,7 @@
     document.body.appendChild(dbg);
     setInterval(() => {
       const ready = document.querySelectorAll('.m-spin.is-ready').length / 2;
-      dbg.textContent = `build 20261129e\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
+      dbg.textContent = `build 20261218a\nreduce motion: ${reduced}\nturntables loaded: ${ready} of ${window.PROJECTS.length}\nscreen: ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nerrors: ${errs.join(' | ') || 'none'}`;
     }, 500);
   }
   const mu = () => parseFloat(getComputedStyle(root).getPropertyValue('--mu')) || Math.min(innerWidth, 560) / 402;
@@ -42,8 +42,8 @@
     <a class="m-card" id="mCard">
       <div class="m-objs" aria-hidden="true"><div class="m-objs-in">${projects.map((p) =>
         `<img class="m-still" data-src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div>
-      <div class="m-glass"><div class="m-glass-objs" aria-hidden="true">${projects.map((p) =>
-        `<img class="m-still" data-src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div>
+      <div class="m-glass"><div class="m-glass-objs" aria-hidden="true"><div class="m-glass-shift">${projects.map((p) =>
+        `<img class="m-still" data-src="${p.m.src}" alt="" decoding="async" data-rot="${p.m.rot || 0}" style="${place(p.m)}">`).join('')}</div></div></div>
       <div class="m-fade" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="m-cap" aria-hidden="true">
         <p class="m-name"></p>
@@ -69,7 +69,7 @@
   const glassEls = [...trackEl.querySelectorAll('.m-glass, .m-fade, .m-cap, .m-dots')];
   const dots = [...trackEl.querySelectorAll('.m-dot')];
   const dotsEl = trackEl.querySelector('.m-dots');
-  const glassObjs = trackEl.querySelector('.m-glass-objs');
+  const glassObjs = trackEl.querySelector('.m-glass-shift');   // Dec 18: inner layer carries the Option B object placement (css/nav.css)
   const gestureEl = document.getElementById('mGesture');
   const objsIn = trackEl.querySelector('.m-objs-in');
 
@@ -403,6 +403,7 @@
   let hintEl = null, hintT = null;
   function hideHint() { if (hintEl) hintEl.classList.remove('is-on'); const l = document.querySelector('.m-logo'); if (l) l.classList.remove('is-hinting'); }
   function menuHint() {
+    return;   // Dec 18: "Menu" is a labelled button now (Option B header), so no hint is needed
     if (hinted) return;
     const logo = document.querySelector('.m-logo');
     if (!logo || logo.getAttribute('aria-expanded') === 'true') return;

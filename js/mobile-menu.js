@@ -1,4 +1,6 @@
-/* Phones and tablets: the S-M logo is the menu button (Figma: Mobile - Home+ProjectSelection_menunav,
+/* Phones and tablets (Dec 18, Option B): S-M logo top left (home), "Menu" top right, a glass bar behind
+   both; "Menu" opens a glass sheet from the top with the projects listed under Projects.
+   Before Dec 18 (tools/copy-archive/mobile-menu-before-optionB.js): the S-M logo is the menu button (Figma: Mobile - Home+ProjectSelection_menunav,
    mobile_header_expanded). Tapping it morphs the logo into a glass panel, Liquid Glass style:
    the glass starts as the logo's own pill and grows on springs, sideways a touch faster than
    downwards, overshooting slightly before it settles; the links drop in one after another.
@@ -13,31 +15,36 @@
 
   const WII = 'M4980 1356C4980 1060.68 4974.01 730.17 4950.74 453.66 4937.1 291.61 4920.91 194.69 4853.51 123.18 4774.5 39.34 4660.68 31.52 4494.7 24.16 3896.01-2.39 3153.43 0 2490 0 1826.57 0 1083.99-2.39 485.3 24.16 319.32 31.52 205.5 39.34 126.49 123.18 59.09 194.69 42.9 291.61 29.26 453.66 5.99 730.17 0 1060.68 0 1356 0 1651.32 5.99 1981.83 29.26 2258.34 42.9 2420.39 59.09 2517.31 126.49 2588.82 205.5 2672.66 319.32 2680.48 485.3 2687.84 1083.99 2714.39 1826.57 2712 2490 2712 3153.43 2712 3896.01 2714.39 4494.7 2687.84 4660.68 2680.48 4774.5 2672.66 4853.51 2588.82 4920.91 2517.31 4937.1 2420.39 4950.74 2258.34 4974.01 1981.83 4980 1651.32 4980 1356Z';
 
-  /* ---------- Markup ---------- */
+  /* ---------- Markup (Sam, Dec 18, Option B header): logo top left links home, "Menu" top right
+     opens the sheet, a glass bar sits behind both. Was: the centred logo was the menu button. ---------- */
+  const bar = document.createElement('div');
+  bar.className = 'm-bar'; bar.setAttribute('aria-hidden', 'true');
+  const brand = document.createElement('a');
+  brand.className = 'm-brand'; brand.href = isHome ? '#top' : 'index.html'; brand.setAttribute('aria-label', 'Sam Morgan, home');
+  brand.innerHTML = `<svg viewBox="0 0 4980 2712" aria-hidden="true"><path d="${WII}"/></svg><span aria-hidden="true">S-M</span>`;
+  if (isHome) brand.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
   const btn = document.createElement('button');
-  btn.className = 'm-logo';
+  btn.className = 'm-menu-btn';
   btn.type = 'button';
   btn.setAttribute('aria-expanded', 'false');
   btn.setAttribute('aria-controls', 'mMenu');
-  btn.setAttribute('aria-label', 'Menu');
-  btn.innerHTML = `<svg viewBox="0 0 4980 2712" aria-hidden="true"><path d="${WII}"/></svg><span aria-hidden="true">S-M</span>`;
+  btn.textContent = 'Menu';
 
   const menu = document.createElement('div');
   menu.className = 'm-menu';
   menu.id = 'mMenu';
-  const home = isHome ? '#top' : 'index.html';
-  const links = [
-    ['Home', home],
-    ['Projects', isHome ? '#mProjects' : 'index.html#mProjects'],
-    ['About', 'about.html'],
-    ['Contact', 'contact.html'],
-  ];
+  const live = (window.PROJECTS || []).filter((p) => p.live);
+  const cur = (h) => (h === here ? ' aria-current="page"' : '');
   menu.innerHTML = '<div class="m-menu-glass"></div><nav aria-label="Main">'
-    + links.map(([t, h]) => `<a href="${h}"${(h === here || (isHome && t === 'Home')) ? ' aria-current="page"' : ''}>${t}</a>`).join('')
+    + `<a href="projects.html"${cur('projects.html')}>Projects</a>`
+    + `<div class="m-sub">${live.map((p) => `<a href="${p.href}"${cur(p.href)}>${p.title}</a>`).join('')}</div>`
+    + `<a href="about.html"${cur('about.html')}>About</a><a href="contact.html"${cur('contact.html')}>Contact</a>`
     + '</nav>';
   menu.inert = true;
   document.body.prepend(menu);
   document.body.prepend(btn);
+  document.body.prepend(brand);
+  document.body.prepend(bar);
   const anchors = [...menu.querySelectorAll('a')];
 
   /* ---------- Logo position: Figma spot (y78), then held 12px under the top edge ---------- */
@@ -76,7 +83,8 @@
     const l = lerp(from.l, 0, px.x), t = lerp(from.t, 0, Math.min(1, py.x));
     const g = glass.style;
     g.left = l + 'px'; g.top = t + 'px'; g.width = Math.max(0, w) + 'px'; g.height = Math.max(0, h) + 'px';
-    g.borderRadius = lerp(from.h / 2, R, Math.min(1, py.x)) + 'px';
+    const k = Math.min(1, py.x), rt = lerp(from.h / 2, 0, k), rb = lerp(from.h / 2, 32 * mu(), k);
+    g.borderRadius = `${rt}px ${rt}px ${rb}px ${rb}px`;
   }
   function run(target, onDone) {
     cancelAnimationFrame(raf);
@@ -98,7 +106,7 @@
     // Keep the logo where Figma has it inside the panel (32 from the panel top), but never let
     // the panel's top edge go above the screen.
     const L = btn.getBoundingClientRect();
-    const top = Math.max(8, L.top - 32 * mu());
+    const top = 0;
     menu.style.setProperty('--m-panel-top', top + 'px');
   }
 
@@ -114,7 +122,7 @@
     open = true;
     place();
     btn.setAttribute('aria-expanded', 'true');
-    btn.setAttribute('aria-label', 'Close menu');
+    btn.textContent = 'Close';
     document.documentElement.classList.add('m-menu-open');
     if (window.lenis) window.lenis.stop();
     menu.inert = false;
@@ -143,7 +151,7 @@
     if (!open) return;
     open = false;
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Menu');
+    btn.textContent = 'Menu';
     menu.inert = true;
     const done = () => {
       menu.classList.remove('is-open');
