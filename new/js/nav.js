@@ -92,7 +92,17 @@
   const panel = drop.querySelector('.snav-drop-in');
   const rows = [...drop.querySelectorAll('li, .snav-all')];
   let open = false, closeT = null;
+  // Same glass as the header, footers and project strip: refraction at the edges (Chrome / Edge) + liquid surface
+  let refr = null;
+  if (window.Glass) {
+    Glass.surface(panel);
+    const u = () => Math.min(innerWidth / 1920, innerHeight / 1080);
+    refr = Glass.refract(panel, { edge: () => Glass.PRESET.edge * u(), strength: Glass.PRESET.strength * u(), magnify: 0.25 });
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => refr.rebuild(), 150); });
+  }
+  let built = false;
   function show() {
+    if (refr && !built) { built = true; refr.rebuild(); }
     clearTimeout(closeT);
     if (open) return;
     open = true;
