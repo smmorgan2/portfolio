@@ -59,14 +59,19 @@
     width: max(360px, calc(600 * var(--nu))); visibility: hidden;
   }
   .snav-drop.is-open { visibility: visible; }
+  /* The site's one glass recipe (css/site.css tokens + js/glass.js): clear fill, 3px blur, edge
+     refraction with the noise wobble in Chrome / Edge, liquid rim + dispersion + pointer shine (Sam, Dec 18) */
   .snav-drop-in {
-    transform-origin: calc(70 * var(--nu)) 0;
+    position: relative; transform-origin: calc(70 * var(--nu)) 0;
     padding: max(14px, calc(24 * var(--nu))); border-radius: max(16px, calc(28 * var(--nu)));
-    background: rgba(18, 18, 18, 0.62);
-    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-    box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-rim-soft), 0 18px 50px rgba(0, 0, 0, 0.35);
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+    box-shadow: inset 0 1.5px 0 var(--glass-rim), inset 0 18px 30px -18px var(--glass-glow),
+      inset 1.5px 0 0 var(--glass-rim-soft), inset -1.5px 0 0 var(--glass-rim-soft);
   }
-  html[data-theme="light"] .snav-drop-in { background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 18px 50px rgba(0, 0, 0, 0.12); }
+  .snav-drop-in.refract { backdrop-filter: var(--refract) var(--glass-filter); }
+  .snav-drop-in > ul, .snav-drop-in > .snav-all { position: relative; z-index: 3; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .snav-drop-in { background: var(--glass-solid); } }
   .snav-drop ul { display: grid; gap: max(6px, calc(10 * var(--nu))); }
   .snav-drop li a { display: flex; align-items: center; gap: max(12px, calc(20 * var(--nu))); text-decoration: none; color: var(--fg); border-radius: 12px; padding: 4px; margin: -4px; }
   .snav-drop li a:hover b { color: var(--accent); }
