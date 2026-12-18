@@ -52,6 +52,7 @@ try{{if(sessionStorage.getItem("sm-tx")&&!matchMedia("(prefers-reduced-motion: r
 <link rel="stylesheet" href="css/site.css?v={V}">
 <link rel="stylesheet" href="css/case.css?v={V}">
 <link rel="stylesheet" href="css/mobile.css?v={V}">
+<link rel="stylesheet" href="css/nav.css?v={V}">
 {extra_css}<!-- Hide this page right away if the project is switched off (js/projects.js) -->
 <script src="js/projects.js?v={V}"></script>
 </head>
@@ -93,6 +94,7 @@ try{{if(sessionStorage.getItem("sm-tx")&&!matchMedia("(prefers-reduced-motion: r
 <script src="js/favicon.js?v={V}"></script>
 <!-- Visit counts (Sam, Dec 1): GoatCounter, no cookies. Dashboard: https://sammorgancreative.goatcounter.com -->
 <script data-goatcounter="https://sammorgancreative.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="js/nav.js?v={V}"></script>
 <script src="js/mobile-menu.js?v={V}"></script>
 {extra_js}</body>
 </html>
@@ -186,6 +188,25 @@ sp = f'''  <h1 class="sr-only">Spotify Wrapped</h1>
 open(root + 'spotify.html', 'w').write(page('spotify', 'Spotify Wrapped', 'Spotify Wrapped 2021: the Instagram Story sticker set and social posts. Motion and design by Sam Morgan.', sp))
 exec(open(os.path.join(HERE, 'listen_part.py')).read())
 exec(open(os.path.join(HERE, 'about_part.py')).read())
+
+# ---------- Projects page (Sam, Dec 18; Figma "Feedback mockups: Carlos, Dec 18" > Projects index_v1) ----------
+# Every project as a card. Thumbnails are exports of Sam's Figma thumbnail framing (img/projects-index/,
+# Google Ads redrawn from the site's own rest frame). Desktop: image and name at rest; hover scales the card
+# 3% and pops the pills in (css/nav.css). Phones: one column, pills always on.
+PJ = [('spotify', 'Spotify', 'spotify.html', ['BYTE', 'Design', 'Motion']),
+      ('google-ads', 'Google Ads', 'google-ads.html', ['Entropico', 'Design', 'Motion']),
+      ('listen', 'Listen Mag', 'listen.html', ['Listen Mag', 'Social', 'Motion']),
+      ('composer', 'Composer', 'composer.html', ['Whipsaw', 'Art Direction', 'Motion'])]
+def pj_card(k, i, t, h, tags):
+    load = ' fetchpriority="high"' if k < 2 else ' loading="lazy"'
+    pills = ''.join('<li>' + x + '</li>' for x in tags)
+    return ('\n    <li><a class="pj-card" href="' + h + '">'
+            '\n      <span class="pj-thumb"><img src="img/projects-index/' + i + '.webp" alt="' + t + ' object" width="1690" height="950" decoding="async"' + load + '></span>'
+            '\n      <span class="pj-meta"><span class="pj-name">' + t + '</span><ul class="pj-tags">' + pills + '</ul></span>'
+            '\n    </a></li>')
+pj = '  <h1 class="pj-title">Projects</h1>\n  <ul class="pj-grid">' + ''.join(pj_card(k, *c) for k, c in enumerate(PJ)) + '\n  </ul>'
+open(root + 'projects.html', 'w').write(page('projects', 'Projects', 'Selected work by Sam Morgan: Spotify Wrapped, Google Ads, Listen Mag and Composer for Whipsaw.', pj,
+     main_class='pj', foot_label='Back home', foot_links='  <a class="is-dark-rim" href="index.html">Home</a>'))
 print('built with v=' + V)
 
 ct = '''  <h1 class="sr-only">Contact</h1>

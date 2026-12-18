@@ -1,0 +1,186 @@
+/* Nav (Option B), the Projects page and the phone header (Sam, Dec 18).
+   Figma: Website Design > "Feedback mockups: Carlos, Dec 18".
+   --nu = one px of the 1920 x 1080 desktop artboard at the current window size. */
+:root { --nu: min(calc(100vw / 1920), calc(100vh / 1080)); }
+.snav { display: none; }
+
+/* ======================= Desktop nav ======================= */
+@media (hover: hover) {
+  .hdr { display: none !important; }   /* the old hiding glass header (js/header.js) steps aside */
+  .snav {
+    display: flex; align-items: center; justify-content: space-between;
+    position: fixed; z-index: 140; top: 0; left: 0; right: 0;
+    padding: calc(40 * var(--nu)) calc(95 * var(--nu)) 0;
+    pointer-events: none; font-family: var(--font);
+  }
+  .snav > * { pointer-events: auto; }
+  .snav ul { list-style: none; margin: 0; padding: 0; }
+
+  /* First landing on home: nothing until the first pointer move (js/nav.js pops it in) */
+  .snav:not(.is-in) .snav-logo, .snav:not(.is-in) .snav-link, .snav:not(.is-in) .snav-clock, .snav:not(.is-in) .theme-toggle { visibility: hidden; }
+
+  .snav-logo {
+    position: relative; display: block; flex: none; color: var(--on-accent); text-decoration: none;
+    height: max(30px, calc(52 * var(--nu))); aspect-ratio: 4980 / 2712;
+  }
+  .snav-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--accent); }
+  .snav-logo span {
+    position: relative; display: block; text-align: center; font-weight: 500; letter-spacing: -0.1em;
+    font-size: max(20.8px, calc(36.85 * var(--nu))); line-height: max(30px, calc(52 * var(--nu)));
+    padding-bottom: calc(2 * var(--pill-lift)); padding-right: 0.08em;
+  }
+  .snav-logo:focus-visible, .snav-link:focus-visible, .snav-drop a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 8px; }
+
+  .snav-links { display: flex; align-items: center; gap: calc(40 * var(--nu)); margin-left: calc(64 * var(--nu)) !important; margin-right: auto !important; }
+  .snav-link {
+    --flash: 0; display: block; text-decoration: none; font-weight: 300;
+    font-size: max(15px, calc(26 * var(--nu))); letter-spacing: -0.03em; line-height: 1.4;
+    color: color-mix(in srgb, var(--accent) calc(var(--flash) * 100%), var(--fg));
+    transition: opacity 0.2s;
+  }
+  .snav-link:hover, .snav-link[aria-expanded="true"] { color: var(--accent); }
+  .snav-link[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+
+  .snav-right { display: flex; align-items: center; gap: calc(24 * var(--nu)); }
+  .snav-clock {
+    display: flex; align-items: center; gap: calc(28 * var(--nu)); margin: 0;
+    height: max(28px, calc(44 * var(--nu))); padding: 0 calc(32 * var(--nu));
+    background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent-rim); border-radius: 999px;
+    font-weight: 300; font-size: max(13px, calc(24 * var(--nu))); letter-spacing: -0.03em; white-space: nowrap;
+  }
+  .snav-clock span { transform: translateY(calc(-1 * var(--pill-lift))); }
+  .snav .theme-toggle { position: relative; top: auto; left: auto; right: auto; flex: none; --w: max(44px, calc(88 * var(--nu))); }
+  html.ui-calm .snav .theme-toggle { opacity: 1 !important; }
+
+  /* ---------- Projects panel (Liquid Glass pop; js/nav.js) ---------- */
+  .snav-has-drop { position: relative; }
+  .snav-drop {
+    position: absolute; left: calc(-28 * var(--nu)); top: 100%; padding-top: calc(18 * var(--nu));
+    width: max(360px, calc(600 * var(--nu))); visibility: hidden;
+  }
+  .snav-drop.is-open { visibility: visible; }
+  .snav-drop-in {
+    transform-origin: calc(70 * var(--nu)) 0;
+    padding: max(14px, calc(24 * var(--nu))); border-radius: max(16px, calc(28 * var(--nu)));
+    background: rgba(18, 18, 18, 0.62);
+    -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-rim-soft), 0 18px 50px rgba(0, 0, 0, 0.35);
+  }
+  html[data-theme="light"] .snav-drop-in { background: rgba(255, 255, 255, 0.72); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 18px 50px rgba(0, 0, 0, 0.12); }
+  .snav-drop ul { display: grid; gap: max(6px, calc(10 * var(--nu))); }
+  .snav-drop li a { display: flex; align-items: center; gap: max(12px, calc(20 * var(--nu))); text-decoration: none; color: var(--fg); border-radius: 12px; padding: 4px; margin: -4px; }
+  .snav-drop li a:hover b { color: var(--accent); }
+  .snav-thumb {
+    flex: none; width: max(84px, calc(128 * var(--nu))); aspect-ratio: 1690 / 950; overflow: hidden;
+    border-radius: max(8px, calc(12 * var(--nu))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent);
+  }
+  .snav-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .snav-txt { display: grid; gap: 2px; }
+  .snav-txt b { font-weight: 500; font-size: max(16px, calc(28 * var(--nu))); letter-spacing: -0.04em; line-height: 1.15; }
+  .snav-txt small { font-weight: 300; font-size: max(12px, calc(20 * var(--nu))); color: var(--grey); letter-spacing: -0.02em; }
+  .snav-all {
+    display: block; margin-top: max(12px, calc(18 * var(--nu))); padding-top: max(10px, calc(16 * var(--nu)));
+    border-top: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+    font-weight: 300; font-size: max(14px, calc(24 * var(--nu))); color: var(--accent); text-decoration: none;
+  }
+  .snav-all:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+}
+
+/* ======================= Projects page ======================= */
+.pj { padding: calc(220 * var(--nu)) calc(95 * var(--nu)) calc(240 * var(--nu)); }
+.pj-title { margin: 0 0 calc(56 * var(--nu)); font-weight: 500; font-size: max(40px, calc(80 * var(--nu))); letter-spacing: -0.05em; line-height: 1; }
+.pj-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: calc(72 * var(--nu)) calc(40 * var(--nu)); }
+.pj-card { display: block; color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.pj-thumb {
+  display: block; aspect-ratio: 1690 / 950; overflow: hidden; border-radius: max(14px, calc(24 * var(--nu)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 14%, transparent);
+  transition: transform 0.55s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.3s;
+}
+.pj-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pj-meta { display: flex; align-items: center; flex-wrap: wrap; gap: max(8px, calc(16 * var(--nu))); margin-top: max(12px, calc(20 * var(--nu))); }
+.pj-name { font-weight: 500; font-size: max(22px, calc(40 * var(--nu))); letter-spacing: -0.04em; line-height: 1.2; }
+.pj-tags { display: flex; gap: max(6px, calc(10 * var(--nu))); list-style: none; margin: 0; padding: 0; }
+.pj-tags li {
+  display: flex; align-items: center; height: max(26px, calc(42 * var(--nu))); padding: 0 max(12px, calc(25 * var(--nu))) calc(2 * var(--pill-lift));
+  background: var(--accent); color: var(--on-accent); border: 1px solid var(--pill-rim); border-radius: 999px;
+  font-weight: 300; font-size: max(12px, calc(21.6 * var(--nu))); letter-spacing: -0.04em; white-space: nowrap;
+}
+.pj-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; border-radius: 16px; }
+@media (hover: hover) {
+  /* Rest: image and name. Hover: the card scales up 3% and its pills pop in one after another. */
+  .pj-tags li { opacity: 0; transform: translateY(40%) scale(0.85); transition: opacity 0.15s, transform 0.2s ease-in; }
+  .pj-card:hover .pj-thumb, .pj-card:focus-visible .pj-thumb { transform: scale(1.03); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent); }
+  .pj-card:hover .pj-tags li, .pj-card:focus-visible .pj-tags li {
+    opacity: 1; transform: none; transition: opacity 0.2s, transform 0.5s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+  .pj-card:hover .pj-tags li:nth-child(2), .pj-card:focus-visible .pj-tags li:nth-child(2) { transition-delay: 0.06s; }
+  .pj-card:hover .pj-tags li:nth-child(3), .pj-card:focus-visible .pj-tags li:nth-child(3) { transition-delay: 0.12s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-thumb, .pj-tags li { transition: none !important; }
+  .pj-card .pj-tags li { opacity: 1; transform: none; }
+}
+@media (hover: none), (max-width: 820px) {
+  .pj { padding: calc(120 * var(--mu, 1px)) 20px 140px; }
+  .pj-title { font-size: 40px; margin-bottom: 28px; }
+  .pj-grid { grid-template-columns: 1fr; gap: 40px; }
+  .pj-thumb { border-radius: 16px; }
+  .pj-name { font-size: 26px; }
+  .pj-meta { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .pj-tags li { height: 28px; font-size: 13px; padding: 0 14px calc(2 * var(--pill-lift)); }
+}
+
+/* ======================= Phone header (Option B, header option 4) ======================= */
+.m-bar, .m-brand, .m-menu-btn { display: none; }
+@media (hover: none) {
+  /* Glass bar behind the logo and Menu, mirroring the bottom glass (32 on the bottom corners) */
+  .m-bar {
+    display: block; position: fixed; z-index: 105; top: 0; left: 0; right: 0; pointer-events: none;
+    height: calc(92 * var(--mu) + env(safe-area-inset-top, 0px));
+    border-radius: 0 0 calc(32 * var(--mu)) calc(32 * var(--mu));
+    background: rgba(18, 18, 18, 0.45);
+    -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  }
+  html[data-theme="light"] .m-bar { background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.1); }
+  .m-brand {
+    display: block; position: fixed; z-index: 120; left: calc(20 * var(--mu));
+    top: calc(env(safe-area-inset-top, 0px) + 28 * var(--mu));
+    width: calc(58 * var(--mu)); height: calc(36 * var(--mu)); color: var(--on-accent); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-brand svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--accent); }
+  .m-brand span {
+    position: relative; display: block; text-align: center; font-weight: 500; letter-spacing: -0.1em;
+    font-size: calc(25.5 * var(--mu)); line-height: calc(36 * var(--mu)); padding-bottom: calc(2 * var(--pill-lift)); padding-right: 0.08em;
+  }
+  .m-menu-btn {
+    display: block; position: fixed; z-index: 120; right: calc(12 * var(--mu));
+    top: calc(env(safe-area-inset-top, 0px) + 46 * var(--mu) - 22px); height: 44px; padding: 0 calc(8 * var(--mu));
+    border: 0; background: none; color: var(--fg); font: inherit; font-weight: 300;
+    font-size: max(16px, calc(20 * var(--mu))); letter-spacing: -0.03em; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .m-brand:focus-visible, .m-menu-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+  .theme-toggle { top: calc(env(safe-area-inset-top, 0px) + 46 * var(--mu) - 12px) !important; right: calc(12 * var(--mu) + 76px) !important; z-index: 120; }
+
+  /* The menu sheet drops from the top, full width, 32px type, the projects listed under Projects */
+  .m-menu { left: 0 !important; right: 0; width: auto !important; margin: 0 !important; top: 0 !important; height: auto !important; }
+  .m-menu-glass { border-radius: 0 0 calc(32 * var(--mu)) calc(32 * var(--mu)); background: rgba(14, 14, 14, 0.78) !important; }
+  html[data-theme="light"] .m-menu-glass { background: rgba(255, 255, 255, 0.86) !important; }
+  .m-menu nav {
+    position: relative !important; inset: auto !important; display: flex; flex-direction: column; align-items: flex-start;
+    gap: calc(14 * var(--mu)); padding: calc(env(safe-area-inset-top, 0px) + 104 * var(--mu)) calc(20 * var(--mu)) calc(28 * var(--mu));
+  }
+  .m-menu a { position: static !important; text-align: left !important; font-size: max(26px, calc(32 * var(--mu))) !important; line-height: 1.15 !important; }
+  .m-menu .m-sub { display: flex; flex-direction: column; gap: calc(8 * var(--mu)); padding: calc(2 * var(--mu)) 0 calc(6 * var(--mu)) calc(16 * var(--mu)); }
+  .m-menu .m-sub a { font-weight: 300 !important; font-size: max(18px, calc(22 * var(--mu))) !important; color: var(--grey) !important; }
+  .m-menu a[aria-current="page"] { color: var(--accent) !important; }
+
+  /* Objects: Sam's placement (Figma header option 4): 8% larger and lifted under the glass bar.
+     One transform for the whole layer, about the Google Ads object's centre (203.8, 448.7 on the 402 x 821 artboard). */
+  .m-objs-in, .m-glass-shift {
+    transform-origin: calc(50% + 2.8 * var(--mu)) calc(100svh - 372.3 * var(--mu));
+    transform: translate(calc(3.4 * var(--mu)), calc(-125.65 * var(--mu))) scale(1.0805);
+  }
+  .m-glass-shift { position: absolute; inset: 0; }
+}
