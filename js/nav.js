@@ -128,4 +128,66 @@
   li.addEventListener('focusin', show);
   li.addEventListener('focusout', (e) => { if (!li.contains(e.relatedTarget)) later(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { hide(); trigger.focus(); } });
+  /* ---------- Footer Menu pill (Sam, Dec 18): opens the site menu ----------
+     The yellow pill in the glass footer says "Menu" (it used to say Home). Clicking it pops the same
+     glass panel up out of the pill, with Home, Projects, About and Contact (window.SITE_MENU, js/projects.js).
+     Closes on a second click, Escape, a click outside, or when the footer slides away. */
+  const pills = [...document.querySelectorAll('[data-site-menu]')];
+  if (pills.length) {
+    const list = window.SITE_MENU || [['Home', 'index.html'], ['Projects', 'projects.html'], ['About', 'about.html'], ['Contact', 'contact.html']];
+    const fm = document.createElement('div');
+    fm.className = 'fmenu'; fm.id = 'siteMenu';
+    fm.innerHTML = `<nav class="fmenu-in" aria-label="Site menu"><ul>${list.map(([t, href]) => {
+      const isCur = href === here || (t === 'Home' && isHome);
+      return `<li><a href="${t === 'Home' && isHome ? '#top' : href}"${isCur ? ' aria-current="page"' : ''}>${t}</a></li>`; }).join('')}</ul></nav>`;
+    document.body.appendChild(fm);
+    const fin = fm.querySelector('.fmenu-in');
+    const links = [...fm.querySelectorAll('a')];
+    pills.forEach((b) => b.setAttribute('aria-controls', 'siteMenu'));
+    let fOpen = false, owner = null, fRefr = null, fBuilt = false;
+    if (window.Glass) {
+      Glass.surface(fin);
+      const u = () => Math.min(innerWidth / 1920, innerHeight / 1080);
+      fRefr = Glass.refract(fin, { edge: () => Glass.PRESET.edge * u(), strength: Glass.PRESET.strength * u(), magnify: 0.25 });
+    }
+    const placeMenu = () => {
+      const r = owner.getBoundingClientRect();
+      fm.style.left = (r.left + r.width / 2) + 'px';
+      fm.style.bottom = (innerHeight - r.top) + 'px';
+    };
+    function fShow(b) {
+      owner = b; fOpen = true;
+      placeMenu();
+      fm.classList.add('is-open'); h.classList.add('fmenu-open');
+      b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-label', 'Close menu');
+      if (fRefr && !fBuilt) { fBuilt = true; fRefr.rebuild(); }
+      if (!reduced && window.gsap) {
+        gsap.killTweensOf([fin, links]);
+        gsap.fromTo(fin, { scale: 0.86, y: 12, autoAlpha: 0 }, { scale: 1, y: 0, autoAlpha: 1, duration: 0.6, ease: 'back.out(2.2)' });
+        gsap.fromTo(links, { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: 'expo.out', stagger: 0.04, delay: 0.05 });
+      }
+    }
+    function fHide(focusBack) {
+      if (!fOpen) return;
+      fOpen = false; h.classList.remove('fmenu-open');
+      const b = owner;
+      b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Open menu');
+      const done = () => { if (!fOpen) fm.classList.remove('is-open'); };
+      if (reduced || !window.gsap) done();
+      else { gsap.killTweensOf([fin, links]); gsap.to(fin, { scale: 0.9, y: 8, autoAlpha: 0, duration: 0.18, ease: 'power2.in', onComplete: done }); }
+      if (focusBack) b.focus();
+    }
+    pills.forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); if (fOpen && owner === b) fHide(); else fShow(b); }));
+    document.addEventListener('pointerdown', (e) => { if (fOpen && !fm.contains(e.target) && !pills.some((b) => b.contains(e.target))) fHide(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && fOpen) fHide(true); });
+    addEventListener('resize', () => { if (fOpen) placeMenu(); });
+    links.forEach((a) => a.addEventListener('click', (e) => {
+      if (a.getAttribute('href') !== '#top') { fHide(); return; }
+      e.preventDefault(); fHide();
+      if (window.lenis) window.lenis.scrollTo(0, { duration: 1.6, force: true, lock: true }); else scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    }));
+    // The footer sliding away (it turns inert) closes the menu
+    const foot = document.getElementById('csFoot');
+    if (foot) new MutationObserver(() => { if (foot.inert && fOpen) fHide(); }).observe(foot, { attributes: true, attributeFilter: ['inert'] });
+  }
 })();
