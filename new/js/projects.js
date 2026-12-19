@@ -55,3 +55,7 @@ window.PROJECTS = [
     m: { src: 'img/mobile/composer.webp', x: 7.8, y: 179.8, w: 392.7, h: 587,
          spin: { path: 'img/mobile/spin/composer', s: 0.54, rot: 14, cx: 217, cy: 502, fw: 925, fh: 1171 } } },   // Nov 19: fitted to Figma 688:258 (frame 20, 14deg)
 ];
+
+// Site menu (Sam, Dec 18): one list for every menu on the site. Desktop: the Menu pill in the glass footer
+// (js/nav.js). Phones: the Menu button in the header and the same pill (js/mobile-menu.js).
+window.SITE_MENU = [['Home', 'index.html'], ['Projects', 'projects.html'], ['About', 'about.html'], ['Contact', 'contact.html']];

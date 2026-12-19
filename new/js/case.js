@@ -108,12 +108,9 @@
   });
   foot.inert = true; // not clickable or tabbable while hidden
 
-  // Home page: its Home button glides back to the top instead of reloading the page
+  // Home page footer pill (Dec 18): it says Menu and opens the site menu (js/nav.js); it no longer glides to the top
   const homeTop = document.getElementById('footHome');
-  if (homeTop) homeTop.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (window.lenis) window.lenis.scrollTo(0, { duration: 1.6, force: true, lock: true }); else scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  const menuOpen = () => document.documentElement.classList.contains('fmenu-open');
 
   const show = () => {
     foot.inert = false;
@@ -147,16 +144,16 @@
     const overStrip = (y) => y >= innerHeight - foot.offsetHeight;
     ScrollTrigger.create({
       trigger: space, start: 'center bottom',
-      onEnter: () => { atEnd = true; set(true); clearTimeout(hold); hold = setTimeout(() => { hold = null; if (!pointerOver) set(false); }, 1000); },
+      onEnter: () => { atEnd = true; set(true); clearTimeout(hold); hold = setTimeout(() => { hold = null; if (!pointerOver && !menuOpen()) set(false); }, 1000); },
       onLeaveBack: () => { atEnd = false; clearTimeout(hold); hold = null; set(false); },
     });
     let pointerOver = false;
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      pointerOver = overStrip(e.clientY);
+      pointerOver = overStrip(e.clientY) || menuOpen();   // the glass stays up while its menu is open
       if (atEnd && !hold) set(pointerOver);
     }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', () => { pointerOver = false; if (!hold) set(false); });
+    document.documentElement.addEventListener('mouseleave', () => { pointerOver = false; if (!hold && !menuOpen()) set(false); });
     // Keyboard: tabbing to Home brings the glass up
     homeTop.addEventListener('focus', () => { if (atEnd) set(true); });
   } else if (fits()) {

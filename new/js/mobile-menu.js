@@ -35,7 +35,9 @@
   menu.id = 'mMenu';
   const live = (window.PROJECTS || []).filter((p) => p.live);
   const cur = (h) => (h === here ? ' aria-current="page"' : '');
+  // One list for every menu (window.SITE_MENU, js/projects.js); the projects sit under Projects (Dec 18: Home added)
   menu.innerHTML = '<div class="m-menu-glass"></div><nav aria-label="Main">'
+    + `<a href="${isHome ? '#top' : 'index.html'}"${isHome ? ' aria-current="page"' : ''}>Home</a>`
     + `<a href="projects.html"${cur('projects.html')}>Projects</a>`
     + `<div class="m-sub">${live.map((p) => `<a href="${p.href}"${cur(p.href)}>${p.title}</a>`).join('')}</div>`
     + `<a href="about.html"${cur('about.html')}>About</a><a href="contact.html"${cur('contact.html')}>Contact</a>`
@@ -172,10 +174,13 @@
   }
 
   btn.addEventListener('click', () => (open ? hide() : show()));
+  // The Menu pill in the glass footer opens the same sheet (Dec 18: it used to say Home)
+  const pills = [...document.querySelectorAll('[data-site-menu]')];
+  pills.forEach((b) => { b.setAttribute('aria-controls', 'mMenu'); b.addEventListener('click', (e) => { e.preventDefault(); if (open) hide(false); else show(); }); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) hide(); });
   // Tapping outside the panel closes it.
   document.addEventListener('pointerdown', (e) => {
-    if (open && !menu.contains(e.target) && !btn.contains(e.target)) hide(false);
+    if (open && !menu.contains(e.target) && !btn.contains(e.target) && !e.target.closest('[data-site-menu]')) hide(false);
   });
   // Focus leaving the panel (Tab past the last link) closes it.
   menu.addEventListener('focusout', (e) => { if (open && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== btn) hide(false); });

@@ -206,7 +206,7 @@ def pj_card(k, i, t, h, tags):
             '\n    </a></li>')
 pj = '  <h1 class="pj-title">Projects</h1>\n  <ul class="pj-grid">' + ''.join(pj_card(k, *c) for k, c in enumerate(PJ)) + '\n  </ul>'
 open(root + 'projects.html', 'w').write(page('projects', 'Projects', 'Selected work by Sam Morgan: Spotify Wrapped, Google Ads, Listen Mag and Composer for Whipsaw.', pj,
-     main_class='pj', foot_label='Back home', foot_links='  <a class="is-dark-rim" href="index.html">Home</a>'))
+     main_class='pj', foot_label='Site menu', foot_links='  <a class="is-dark-rim" href="index.html" data-site-menu aria-label="Open menu" aria-haspopup="true" aria-expanded="false">Menu</a>'))
 print('built with v=' + V)
 
 ct = '''  <h1 class="sr-only">Contact</h1>
@@ -216,4 +216,4 @@ ct = '''  <h1 class="sr-only">Contact</h1>
     <li><a href="https://www.instagram.com/sammorgan.mov/" target="_blank" rel="noopener">Instagram</a></li>
   </ul>'''
 open(root + 'contact.html', 'w').write(page('contact', 'Contact', 'Get in touch with Sam Morgan: email, LinkedIn, and Instagram.', ct,
-     main_class='ct', foot_label='Back home', foot_links='  <a class="is-dark-rim" href="index.html">Home</a>'))
+     main_class='ct', foot_label='Site menu', foot_links='  <a class="is-dark-rim" href="index.html" data-site-menu aria-label="Open menu" aria-haspopup="true" aria-expanded="false">Menu</a>'))

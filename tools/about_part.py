@@ -42,5 +42,5 @@ about = f'''
     <a class="ab-btn" href="contact.html">Contact</a>
   </section>'''
 open(root + 'about.html', 'w').write(page('about', 'About', 'Sam Morgan is a motion designer and art director based in Long Beach, California.', about,
-     main_class='ab', foot_label='Back home', foot_links='  <a class="is-dark-rim" href="index.html">Home</a>',
+     main_class='ab', foot_label='Site menu', foot_links='  <a class="is-dark-rim" href="index.html" data-site-menu aria-label="Open menu" aria-haspopup="true" aria-expanded="false">Menu</a>',
      extra_css=f'<link rel="stylesheet" href="css/about.css?v={V}">\n', extra_js=''))
